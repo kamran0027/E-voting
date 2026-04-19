@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Nominations</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Nomination Applications</h1>
+            <p class="page-subtitle">Review contestant nominations for all elections</p>
+        </div>
+        <div class="filter-tabs">
+            <a th:href="@{/admin/nominations}" th:classappend="${selectedStatus == 'ALL'} ? 'active' : ''" class="filter-tab">All</a>
+            <a th:href="@{/admin/nominations(status='PENDING')}" th:classappend="${selectedStatus == 'PENDING'} ? 'active' : ''" class="filter-tab">Pending</a>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div th:if="${#lists.isEmpty(nominations)}" class="empty-state">
+            No nomination applications found.
+        </div>
+        <table th:unless="${#lists.isEmpty(nominations)}" class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Candidate Name</th>
+                    <th>Party</th>
+                    <th>Election</th>
+                    <th>Constituency</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="nom, i : ${nominations}">
+                    <td th:text="${i.count}"></td>
+                    <td th:text="${nom.fullName}"></td>
+                    <td th:text="${nom.partyName}"></td>
+                    <td th:text="${nom.election.electionName}"></td>
+                    <td th:text="${nom.constituency.name}"></td>
+                    <td th:text="${#temporals.format(nom.submittedAt, 'dd MMM yyyy')}"></td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${nom.status.name() == 'PENDING'} ? 'status-pending' :
+                                             (${nom.status.name() == 'APPROVED'} ? 'status-approved' : 'status-rejected')"
+                              th:text="${nom.status}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/nominations/{id}(id=${nom.id})}" class="btn-table">Review</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

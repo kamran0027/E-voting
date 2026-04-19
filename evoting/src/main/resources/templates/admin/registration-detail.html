@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Registration Detail</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Voter Registration Detail</h1>
+            <p class="page-subtitle" th:text="'Application ID: #' + ${registration.id}"></p>
+        </div>
+        <a th:href="@{/admin/registrations}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="detail-grid">
+        <!-- Applicant Info -->
+        <div class="section-card">
+            <h2 class="section-title">Personal Information</h2>
+            <div class="detail-rows">
+                <div class="detail-row">
+                    <span class="detail-label">Full Name</span>
+                    <span class="detail-value" th:text="${registration.fullName}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Date of Birth</span>
+                    <span class="detail-value" th:text="${#temporals.format(registration.dateOfBirth, 'dd MMM yyyy')}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Gender</span>
+                    <span class="detail-value" th:text="${registration.gender}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Aadhaar No.</span>
+                    <span class="detail-value" th:text="${registration.aadhaarNumber}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Email</span>
+                    <span class="detail-value" th:text="${registration.email}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Phone</span>
+                    <span class="detail-value" th:text="${registration.phone}"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Address -->
+        <div class="section-card">
+            <h2 class="section-title">Address & Constituency</h2>
+            <div class="detail-rows">
+                <div class="detail-row">
+                    <span class="detail-label">Address</span>
+                    <span class="detail-value"
+                          th:text="${registration.addressLine1 + (registration.addressLine2 != null ? ', ' + registration.addressLine2 : '')}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">City / State</span>
+                    <span class="detail-value" th:text="${registration.city + ', ' + registration.state}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Pincode</span>
+                    <span class="detail-value" th:text="${registration.pincode}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Constituency</span>
+                    <span class="detail-value"
+                          th:text="${registration.constituency != null ? registration.constituency.name + ' (' + registration.constituency.state + ')' : 'Not selected'}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Submitted At</span>
+                    <span class="detail-value" th:text="${#temporals.format(registration.submittedAt, 'dd MMM yyyy HH:mm')}"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status</span>
+                    <span class="status-badge"
+                          th:classappend="${registration.status.name() == 'PENDING'} ? 'status-pending' :
+                                         (${registration.status.name() == 'APPROVED'} ? 'status-approved' : 'status-rejected')"
+                          th:text="${registration.status}"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Panel (only for PENDING) -->
+    <div th:if="${registration.status.name() == 'PENDING'}" class="section-card review-panel">
+        <h2 class="section-title">ECI Review Decision</h2>
+        <div class="review-actions">
+            <!-- Approve Form -->
+            <form th:action="@{/admin/registrations/{id}/approve(id=${registration.id})}" method="post"
+                  class="review-form">
+                <div class="form-group">
+                    <label class="form-label">Approval Notes (optional)</label>
+                    <textarea name="notes" class="form-control" rows="2"
+                              placeholder="Any notes for the voter..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-success"
+                        onclick="return confirm('Approve this voter registration? A Voter ID will be issued and emailed.')">
+                    ✅ Approve & Issue Voter ID
+                </button>
+            </form>
+
+            <!-- Reject Form -->
+            <form th:action="@{/admin/registrations/{id}/reject(id=${registration.id})}" method="post"
+                  class="review-form">
+                <div class="form-group">
+                    <label class="form-label">Rejection Reason *</label>
+                    <textarea name="notes" class="form-control" rows="2"
+                              placeholder="Reason for rejection..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Reject this voter registration?')">
+                    ❌ Reject Application
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Already reviewed -->
+    <div th:unless="${registration.status.name() == 'PENDING'}" class="section-card">
+        <h2 class="section-title">Review Decision</h2>
+        <div class="detail-rows">
+            <div class="detail-row">
+                <span class="detail-label">Reviewed By</span>
+                <span class="detail-value" th:text="${registration.reviewedBy}"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Reviewed At</span>
+                <span class="detail-value" th:text="${registration.reviewedAt != null ? #temporals.format(registration.reviewedAt, 'dd MMM yyyy HH:mm') : 'N/A'}"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Notes</span>
+                <span class="detail-value" th:text="${registration.reviewNotes}"></span>
+            </div>
+            <div th:if="${registration.voterId != null}" class="detail-row">
+                <span class="detail-label">Voter ID Issued</span>
+                <span class="detail-value voter-id-badge" th:text="${registration.voterId}"></span>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

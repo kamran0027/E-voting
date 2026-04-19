@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Vote Cast Successfully</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="success-page">
+        <div class="success-icon">✅</div>
+        <h1 class="success-title">Your Vote Has Been Cast!</h1>
+        <p class="success-subtitle">
+            Thank you for participating in the democratic process.
+            Your vote has been recorded securely and anonymously.
+        </p>
+        <div class="success-info">
+            <p>📧 A vote confirmation receipt has been sent to your registered email address.</p>
+            <p>🔒 Your vote is completely anonymous and secure.</p>
+            <p>🇮🇳 Thank you for being part of Indian democracy!</p>
+        </div>
+        <a th:href="@{/voter/dashboard}" class="btn btn-primary">← Return to Dashboard</a>
+    </div>
+</div>
+</body>
+</html>

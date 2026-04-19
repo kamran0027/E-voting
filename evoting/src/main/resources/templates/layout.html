@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title layout:title-pattern="$CONTENT_TITLE - ECI E-Voting">ECI E-Voting System</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🗳️</text></svg>"/>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-brand">
+        <span class="nav-logo">🗳️</span>
+        <div>
+            <div class="nav-title">E-Voting System</div>
+            <div class="nav-subtitle">Election Commission of India</div>
+        </div>
+    </div>
+    <div class="nav-links">
+        <sec:authorize access="hasRole('ADMIN')">
+            <a th:href="@{/admin/dashboard}" class="nav-link">Dashboard</a>
+            <a th:href="@{/admin/registrations}" class="nav-link">Registrations</a>
+            <a th:href="@{/admin/elections}" class="nav-link">Elections</a>
+            <a th:href="@{/admin/nominations}" class="nav-link">Nominations</a>
+            <a th:href="@{/admin/results}" class="nav-link">Results</a>
+        </sec:authorize>
+        <sec:authorize access="hasRole('VOTER')">
+            <a th:href="@{/voter/dashboard}" class="nav-link">Home</a>
+            <a th:href="@{/voter/profile}" class="nav-link">My Profile</a>
+            <a th:href="@{/voter/results}" class="nav-link">Results</a>
+        </sec:authorize>
+        <sec:authorize access="isAuthenticated()">
+            <div class="nav-user">
+                <span class="nav-username" sec:authentication="name"></span>
+                <a th:href="@{/logout}" class="btn btn-outline-sm">Logout</a>
+            </div>
+        </sec:authorize>
+    </div>
+</nav>
+
+<main class="main-content">
+    <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+    <div th:if="${errorMsg}" class="alert alert-error" th:text="${errorMsg}"></div>
+    <div layout:fragment="content"></div>
+</main>
+
+<footer class="footer">
+    <p>© 2024 Election Commission of India | E-Voting System | <em>Ensuring Fair & Transparent Elections</em></p>
+</footer>
+
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

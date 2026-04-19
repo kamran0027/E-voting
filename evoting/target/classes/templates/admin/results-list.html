@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Results</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <h1 class="page-title">Election Results</h1>
+    </div>
+    <div class="section-card">
+        <div th:if="${#lists.isEmpty(elections)}" class="empty-state">No elections found.</div>
+        <table th:unless="${#lists.isEmpty(elections)}" class="data-table">
+            <thead><tr><th>Election Name</th><th>Type</th><th>Status</th><th>Results</th><th>Actions</th></tr></thead>
+            <tbody>
+                <tr th:each="e : ${elections}">
+                    <td th:text="${e.electionName}"></td>
+                    <td th:text="${e.electionType}"></td>
+                    <td><span class="status-badge" th:classappend="'status-' + ${e.status.name().toLowerCase().replace('_','-')}" th:text="${e.status}"></span></td>
+                    <td><span th:if="${e.resultsDeclared}" class="badge badge-success">Declared</span>
+                        <span th:unless="${e.resultsDeclared}" class="badge badge-gray">Pending</span></td>
+                    <td><a th:href="@{/admin/results/{id}(id=${e.id})}" class="btn-table btn-table-green">View Results</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

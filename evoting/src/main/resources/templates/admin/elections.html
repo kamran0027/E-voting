@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Elections</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Elections</h1>
+            <p class="page-subtitle">Create and manage elections</p>
+        </div>
+        <a th:href="@{/admin/elections/new}" class="btn btn-primary">➕ Create New Election</a>
+    </div>
+
+    <div class="section-card">
+        <div th:if="${#lists.isEmpty(elections)}" class="empty-state">
+            No elections yet. <a th:href="@{/admin/elections/new}">Create the first election →</a>
+        </div>
+        <table th:unless="${#lists.isEmpty(elections)}" class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Election Name</th>
+                    <th>Type</th>
+                    <th>Start Date &amp; Time</th>
+                    <th>End Date &amp; Time</th>
+                    <th>Status</th>
+                    <th>Tokens</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="e, i : ${elections}">
+                    <td th:text="${i.count}"></td>
+                    <td><strong th:text="${e.electionName}"></strong></td>
+                    <td th:text="${e.electionType}"></td>
+                    <td th:text="${#temporals.format(e.startDateTime, 'dd MMM yyyy HH:mm')}"></td>
+                    <td th:text="${#temporals.format(e.endDateTime, 'dd MMM yyyy HH:mm')}"></td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="'status-' + ${e.status.name().toLowerCase().replace('_','-')}"
+                              th:text="${e.status}"></span>
+                    </td>
+                    <td>
+                        <span th:if="${e.tokensIssued}" class="badge badge-success">Issued</span>
+                        <span th:unless="${e.tokensIssued}" class="badge badge-gray">Pending</span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/elections/{id}(id=${e.id})}" class="btn-table">Manage</a>
+                        <a th:href="@{/admin/results/{id}(id=${e.id})}" class="btn-table btn-table-green">Results</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

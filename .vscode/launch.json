@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-EvotingApplication<evoting>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.eci.evoting.EvotingApplication",
+            "projectName": "evoting",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

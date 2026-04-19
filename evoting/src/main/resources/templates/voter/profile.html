@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>My Profile</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <h1 class="page-title">My Voter Profile</h1>
+    </div>
+    <div class="detail-grid">
+        <div class="section-card">
+            <h2 class="section-title">Account Information</h2>
+            <div class="detail-rows">
+                <div class="detail-row"><span class="detail-label">User ID</span><span class="detail-value" th:text="${voter.userId}"></span></div>
+                <div class="detail-row"><span class="detail-label">Full Name</span><span class="detail-value" th:text="${voter.fullName}"></span></div>
+                <div class="detail-row"><span class="detail-label">Email</span><span class="detail-value" th:text="${voter.email}"></span></div>
+                <div class="detail-row"><span class="detail-label">Last Login</span><span class="detail-value" th:text="${voter.lastLogin != null ? #temporals.format(voter.lastLogin, 'dd MMM yyyy HH:mm') : 'N/A'}"></span></div>
+            </div>
+        </div>
+        <div class="section-card" th:if="${voterProfile != null}">
+            <h2 class="section-title">Voter Registration</h2>
+            <div class="detail-rows">
+                <div class="detail-row"><span class="detail-label">Voter ID</span><span class="detail-value voter-id-badge" th:text="${voterProfile.voterId}"></span></div>
+                <div class="detail-row"><span class="detail-label">Constituency</span><span class="detail-value" th:text="${voterProfile.constituency != null ? voterProfile.constituency.name : 'N/A'}"></span></div>
+                <div class="detail-row"><span class="detail-label">Aadhaar (masked)</span><span class="detail-value" th:text="'XXXX-XXXX-' + ${#strings.substring(voterProfile.aadhaarNumber, 8)}"></span></div>
+                <div class="detail-row"><span class="detail-label">Address</span><span class="detail-value" th:text="${voterProfile.addressLine1 + ', ' + voterProfile.city + ', ' + voterProfile.state}"></span></div>
+                <div class="detail-row"><span class="detail-label">Registered Since</span><span class="detail-value" th:text="${#temporals.format(voterProfile.reviewedAt, 'dd MMM yyyy')}"></span></div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

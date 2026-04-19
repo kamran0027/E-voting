@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+    <title>Select Candidate</title>
+
+    <style>
+        .candidate-card {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 8px;
+        }
+
+        .btn {
+            margin-top: 20px;
+            padding: 10px 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div layout:fragment="content">
+
+    <h2>Select a Candidate</h2>
+
+    <form th:action="@{/voter/vote}" method="get">
+
+        <input type="hidden" name="electionId" th:value="${election.id}"/>
+
+        <!-- Candidates -->
+        <div th:if="${#lists.isEmpty(candidates)}">
+            No candidates available.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(candidates)}">
+
+            <div th:each="candidate : ${candidates}" class="candidate-card">
+
+                <label>
+                    <input type="radio"
+                           name="nominationId"
+                           th:value="${candidate.id}"
+                           required>
+
+                    <strong th:text="${candidate.fullName}">Name</strong><br>
+                    <span th:text="${candidate.partyName}">Party</span><br>
+                    <span th:text="'Serial: ' + ${candidate.serialNumber}">Serial</span>
+                </label>
+
+            </div>
+
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn">
+            ➡️ Proceed to Vote
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

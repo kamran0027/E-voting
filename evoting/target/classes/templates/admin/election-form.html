@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Create Election</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Create New Election</h1>
+            <p class="page-subtitle">Define election name, type, schedule, and more</p>
+        </div>
+        <a th:href="@{/admin/elections}" class="btn btn-outline">← Back to Elections</a>
+    </div>
+
+    <div class="section-card" style="max-width:720px;">
+        <form th:action="@{/admin/elections/new}" method="post" th:object="${election}">
+
+            <div class="form-group">
+                <label class="form-label">Election Name *</label>
+                <input type="text" th:field="*{electionName}" class="form-control"
+                       placeholder="e.g. Jharkhand Legislative Assembly Election 2024" required/>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Election Type *</label>
+                    <select th:field="*{electionType}" class="form-control" required>
+                        <option value="">-- Select Type --</option>
+                        <option value="LOK_SABHA">Lok Sabha (General)</option>
+                        <option value="VIDHAN_SABHA">Vidhan Sabha (State)</option>
+                        <option value="BY_ELECTION">By-Election</option>
+                        <option value="LOCAL_BODY">Local Body</option>
+                        <option value="PANCHAYAT">Panchayat</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Initial Status</label>
+                    <select th:field="*{status}" class="form-control">
+                        <option value="UPCOMING">Upcoming</option>
+                        <option value="NOMINATION_OPEN">Open for Nominations</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Start Date &amp; Time *</label>
+                    <input type="datetime-local" th:field="*{startDateTime}" class="form-control" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">End Date &amp; Time *</label>
+                    <input type="datetime-local" th:field="*{endDateTime}" class="form-control" required/>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea th:field="*{description}" class="form-control" rows="3"
+                          placeholder="Brief description about this election..."></textarea>
+            </div>
+
+            <div class="form-notice">
+                💡 After creating the election, you can add constituencies and manage candidates from the election detail page.
+            </div>
+
+            <div style="display:flex;gap:12px;">
+                <button type="submit" class="btn btn-primary">Create Election</button>
+                <a th:href="@{/admin/elections}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

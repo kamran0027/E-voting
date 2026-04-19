@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Voter Dashboard</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Welcome, <span th:text="${voter.fullName}">Voter</span></h1>
+            <p class="page-subtitle">Your E-Voting Portal</p>
+        </div>
+        <div class="badge badge-voter">🗳️ Registered Voter</div>
+    </div>
+
+    <!-- Voter Info Card -->
+    <div th:if="${voterProfile != null}" class="section-card voter-id-card">
+        <div class="voter-card-content">
+            <div class="voter-card-left">
+                <div class="voter-card-label">Voter ID</div>
+                <div class="voter-card-id" th:text="${voterProfile.voterId}">VOTER-ID</div>
+                <div class="voter-card-name" th:text="${voterProfile.fullName}"></div>
+                <div class="voter-card-meta">
+                    <span th:text="${voterProfile.constituency != null ? 'Constituency: ' + voterProfile.constituency.name : ''}"></span>
+                </div>
+            </div>
+            <div class="voter-card-right">
+                <div class="voter-emblem">🇮🇳</div>
+                <div class="voter-card-label-sm">Election Commission of India</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Elections -->
+    <div class="section-card">
+        <h2 class="section-title">Active Elections — Cast Your Vote</h2>
+        <div th:if="${#lists.isEmpty(activeElections)}" class="empty-state">
+            No active elections at this time.
+        </div>
+        <div th:each="election : ${activeElections}" class="election-card election-card-active">
+            <div class="election-card-header">
+                <div>
+                    <div class="election-card-name" th:text="${election.electionName}"></div>
+                    <div class="election-card-meta">
+                        <span th:text="${election.electionType}"></span> •
+                        Voting ends: <span th:text="${#temporals.format(election.endDateTime, 'dd MMM yyyy HH:mm')}"></span>
+                    </div>
+                </div>
+                <div class="election-card-status">
+                    <span class="live-badge">🔴 LIVE</span>
+                </div>
+            </div>
+            <a th:href="@{/voter/elections/{id}(id=${election.id})}" class="btn btn-primary">
+                🗳️ Go to My Constituency &amp; Vote
+            </a>
+        </div>
+    </div>
+
+    <!-- Upcoming Elections -->
+    <div class="section-card" th:unless="${#lists.isEmpty(upcomingElections)}">
+        <h2 class="section-title">Upcoming Elections</h2>
+        <div th:each="election : ${upcomingElections}" class="election-card">
+            <div class="election-card-name" th:text="${election.electionName}"></div>
+            <div class="election-card-meta">
+                Starts: <span th:text="${#temporals.format(election.startDateTime, 'dd MMM yyyy HH:mm')}"></span>
+            </div>
+            <span class="status-badge status-upcoming">Upcoming</span>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="section-card">
+        <h2 class="section-title">Quick Links</h2>
+        <div class="quick-actions">
+            <a th:href="@{/voter/profile}" class="action-btn action-btn-blue">
+                <span class="action-icon">👤</span><span>My Profile</span>
+            </a>
+            <a th:href="@{/voter/results}" class="action-btn action-btn-green">
+                <span class="action-icon">📊</span><span>Election Results</span>
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

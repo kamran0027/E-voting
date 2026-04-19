@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Login - ECI E-Voting System</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body class="auth-body">
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">🗳️</div>
+            <h1 class="auth-title">ECI E-Voting System</h1>
+            <p class="auth-subtitle">Election Commission of India</p>
+        </div>
+
+        <div th:if="${errorMsg}" class="alert alert-error" th:text="${errorMsg}"></div>
+        <div th:if="${logoutMsg}" class="alert alert-success" th:text="${logoutMsg}"></div>
+
+        <form th:action="@{/login}" method="post" class="auth-form">
+            <div class="form-group">
+                <label class="form-label">User ID</label>
+                <input type="text" name="userId" class="form-control"
+                       placeholder="e.g. ECI-ADMIN or VTR-2024-XXXXX"
+                       required autofocus/>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control"
+                       placeholder="Enter your password" required/>
+            </div>
+            <button type="submit" class="btn btn-primary btn-full">Login →</button>
+        </form>
+
+        <div class="auth-divider">
+            <span>Don't have an account?</span>
+        </div>
+
+        <div class="auth-links">
+            <a th:href="@{/register}" class="btn btn-outline btn-full">Register as Voter</a>
+            <a th:href="@{/nominate}" class="btn btn-outline btn-full" style="margin-top:8px">
+                File Nomination as Contestant
+            </a>
+        </div>
+
+        <div class="auth-footer-note">
+            <small>🔒 This is a secure government portal. Unauthorized access is prohibited.</small>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

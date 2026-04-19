@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Vote</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" th:text="${election.electionName}"></h1>
+            <p class="page-subtitle" th:text="'Constituency: ' + (${constituency != null ? constituency.name : 'N/A'})"></p>
+        </div>
+        <a th:href="@{/voter/dashboard}" class="btn btn-outline">← Dashboard</a>
+    </div>
+
+    <!-- No constituency registered -->
+    <div th:if="${voterProfile == null or voterProfile.constituency == null}" class="section-card">
+        <div class="alert alert-error">
+            You are not registered in any constituency. Please contact ECI.
+        </div>
+    </div>
+
+    <!-- Already Voted -->
+    <div th:if="${hasVoted}" class="section-card">
+        <div class="voted-banner">
+            <div class="voted-icon">✅</div>
+            <div>
+                <h2>You have already voted in this election!</h2>
+                <p>Your vote has been recorded securely. Check your email for the vote receipt.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Candidate List and Voting Form -->
+    <div th:if="${!hasVoted and voterProfile != null and voterProfile.constituency != null}">
+
+        <div class="section-card">
+            <h2 class="section-title">Candidates in Your Constituency</h2>
+            <p class="section-desc">
+                Review the candidates below. Select your preferred candidate and enter your voting token to cast your vote.
+            </p>
+
+            <div th:if="${#lists.isEmpty(candidates)}" class="empty-state">
+                No approved candidates in your constituency yet.
+            </div>
+
+            <div th:unless="${#lists.isEmpty(candidates)}" class="candidates-grid">
+                <div th:each="candidate : ${candidates}"
+                     class="candidate-card"
+                     th:id="'candidate-' + ${candidate.id}"
+                     th:onclick="selectCandidate(this, [[${candidate.id}]], '[[${candidate.fullName}]]')">
+                    <div class="candidate-select-indicator"></div>
+                    <div class="candidate-avatar">
+                        <span th:text="${#strings.substring(candidate.fullName, 0, 1)}">A</span>
+                    </div>
+                    <div class="candidate-info">
+                        <div class="candidate-name" th:text="${candidate.fullName}"></div>
+                        <div class="candidate-party" th:text="${candidate.partyName}"></div>
+                        <div class="candidate-serial" th:text="'Serial: ' + ${candidate.serialNumber}"></div>
+                    </div>
+                    <div class="candidate-manifesto" th:if="${candidate.manifesto != null}"
+                         th:text="${#strings.abbreviate(candidate.manifesto, 120)}"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voting Form -->
+        <div th:unless="${#lists.isEmpty(candidates)}" class="section-card vote-form-card" id="voteSection">
+            <h2 class="section-title">Cast Your Vote</h2>
+            <div class="vote-selection-display">
+                <span>Selected Candidate: </span>
+                <strong id="selectedCandidateName">None selected</strong>
+            </div>
+
+            <form th:action="@{/voter/vote}" method="post" id="voteForm" onsubmit="return confirmVote()">
+                <input type="hidden" name="electionId" th:value="${election.id}"/>
+                <input type="hidden" name="nominationId" id="nominationId" value=""/>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Token Number *</label>
+                        <input type="text" name="tokenNumber" class="form-control"
+                               placeholder="Enter your token number (e.g. TKN-20241201-XXXXXXXXXX)"
+                               required/>
+                        <small class="form-hint">As sent to your registered email by ECI</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Token Password *</label>
+                        <input type="password" name="tokenPassword" class="form-control"
+                               placeholder="Enter token password" required/>
+                        <small class="form-hint">This is a one-time password valid for this election only</small>
+                    </div>
+                </div>
+
+                <div class="vote-warning">
+                    ⚠️ <strong>Important:</strong> Once submitted, your vote CANNOT be changed.
+                    Make sure you have selected the correct candidate.
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" id="voteBtn" disabled>
+                    🗳️ Cast My Vote
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedCandidateId = null;
+
+function selectCandidate(el, id, name) {
+    document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedCandidateId = id;
+    document.getElementById('nominationId').value = id;
+    document.getElementById('selectedCandidateName').textContent = name;
+    document.getElementById('voteBtn').disabled = false;
+    document.getElementById('voteSection').scrollIntoView({behavior: 'smooth'});
+}
+
+function confirmVote() {
+    const name = document.getElementById('selectedCandidateName').textContent;
+    return confirm('Confirm your vote for: ' + name + '\n\nThis action is IRREVERSIBLE. Your vote will be cast immediately.');
+}
+</script>
+</body>
+</html>

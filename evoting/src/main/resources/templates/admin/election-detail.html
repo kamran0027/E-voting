@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Election Management</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title" th:text="${election.electionName}"></h1>
+            <p class="page-subtitle">Election Management Panel</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+            <span class="status-badge status-lg"
+                  th:classappend="'status-' + ${election.status.name().toLowerCase().replace('_','-')}"
+                  th:text="${election.status}"></span>
+            <a th:href="@{/admin/elections}" class="btn btn-outline">← Back</a>
+        </div>
+    </div>
+
+    <!-- Election Info -->
+    <div class="section-card">
+        <h2 class="section-title">Election Details</h2>
+        <div class="detail-grid-3">
+            <div class="detail-row">
+                <span class="detail-label">Type</span>
+                <span class="detail-value" th:text="${election.electionType}"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Start</span>
+                <span class="detail-value" th:text="${#temporals.format(election.startDateTime, 'dd MMM yyyy, HH:mm')}"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">End</span>
+                <span class="detail-value" th:text="${#temporals.format(election.endDateTime, 'dd MMM yyyy, HH:mm')}"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Tokens Issued</span>
+                <span class="detail-value" th:text="${election.tokensIssued ? '✅ Yes' : '❌ Not yet'}"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Total Tokens</span>
+                <span class="detail-value" th:text="${tokenCount}"></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Votes Cast</span>
+                <span class="detail-value" th:text="${voteCount}"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Management -->
+    <div class="section-card">
+        <h2 class="section-title">Change Election Status</h2>
+        <div class="status-flow">
+            <form th:action="@{/admin/elections/{id}/status(id=${election.id})}" method="post" class="inline-form">
+                <input type="hidden" name="status" value="UPCOMING"/>
+                <button type="submit" class="btn btn-outline-sm"
+                        th:classappend="${election.status.name() == 'UPCOMING'} ? 'btn-active' : ''">
+                    Upcoming
+                </button>
+            </form>
+            <span class="flow-arrow">→</span>
+            <form th:action="@{/admin/elections/{id}/status(id=${election.id})}" method="post" class="inline-form">
+                <input type="hidden" name="status" value="NOMINATION_OPEN"/>
+                <button type="submit" class="btn btn-outline-sm"
+                        th:classappend="${election.status.name() == 'NOMINATION_OPEN'} ? 'btn-active' : ''">
+                    Open Nominations
+                </button>
+            </form>
+            <span class="flow-arrow">→</span>
+            <form th:action="@{/admin/elections/{id}/status(id=${election.id})}" method="post" class="inline-form">
+                <input type="hidden" name="status" value="NOMINATION_CLOSED"/>
+                <button type="submit" class="btn btn-outline-sm"
+                        th:classappend="${election.status.name() == 'NOMINATION_CLOSED'} ? 'btn-active' : ''">
+                    Close Nominations
+                </button>
+            </form>
+            <span class="flow-arrow">→</span>
+            <form th:action="@{/admin/elections/{id}/status(id=${election.id})}" method="post" class="inline-form">
+                <input type="hidden" name="status" value="ACTIVE"/>
+                <button type="submit" class="btn btn-success-sm"
+                        th:classappend="${election.status.name() == 'ACTIVE'} ? 'btn-active' : ''"
+                        onclick="return confirm('Set election to ACTIVE? Voters can now cast votes.')">
+                    Activate Voting
+                </button>
+            </form>
+            <span class="flow-arrow">→</span>
+            <form th:action="@{/admin/elections/{id}/status(id=${election.id})}" method="post" class="inline-form">
+                <input type="hidden" name="status" value="COMPLETED"/>
+                <button type="submit" class="btn btn-outline-sm"
+                        onclick="return confirm('Mark election as COMPLETED?')">
+                    Complete
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Issue Tokens -->
+    <div class="section-card" th:unless="${election.tokensIssued}">
+        <h2 class="section-title">Issue Voting Tokens</h2>
+        <p class="section-desc">
+            Issue unique one-time voting tokens to all eligible voters in all constituencies.
+            Each voter will receive their token via email.
+        </p>
+        <form th:action="@{/admin/elections/{id}/issue-tokens(id=${election.id})}" method="post">
+            <button type="submit" class="btn btn-primary"
+                    onclick="return confirm('Issue voting tokens to ALL eligible voters? This will send emails. Cannot be undone.')">
+                🎫 Issue Voting Tokens to All Eligible Voters
+            </button>
+        </form>
+    </div>
+
+    <!-- Constituencies -->
+    <div class="section-card">
+        <h2 class="section-title">Constituencies <span class="count-badge" th:text="${#lists.size(constituencies)}">0</span></h2>
+
+        <div th:if="${#lists.isEmpty(constituencies)}" class="empty-state" style="margin-bottom:20px;">
+            No constituencies added yet.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(constituencies)}" class="constituency-grid">
+            <div th:each="c : ${constituencies}" class="constituency-card">
+                <div class="constituency-name" th:text="${c.name}"></div>
+                <div class="constituency-meta">
+                    <span th:text="${c.state}"></span> •
+                    <span th:text="${c.constituencyType}"></span>
+                </div>
+                <div class="constituency-stats">
+                    <span th:text="${#lists.size(c.nominations)} + ' nominations'"></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Constituency Form -->
+        <div class="add-form-section">
+            <h3 class="add-form-title">Add New Constituency</h3>
+            <form th:action="@{/admin/elections/{id}/constituency(id=${election.id})}" method="post"
+                  th:object="${newConstituency}">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Constituency Name *</label>
+                        <input type="text" th:field="*{name}" class="form-control"
+                               placeholder="e.g. Jamshedpur East" required/>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">State *</label>
+                        <input type="text" th:field="*{state}" class="form-control"
+                               placeholder="e.g. Jharkhand" required/>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">District</label>
+                        <input type="text" th:field="*{district}" class="form-control" placeholder="District name"/>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type *</label>
+                        <select th:field="*{constituencyType}" class="form-control" required>
+                            <option value="">-- Select --</option>
+                            <option value="LOK_SABHA">Lok Sabha</option>
+                            <option value="VIDHAN_SABHA">Vidhan Sabha</option>
+                            <option value="LOCAL">Local Body</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">➕ Add Constituency</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="section-card">
+        <h2 class="section-title">Related Actions</h2>
+        <div class="quick-actions">
+            <a th:href="@{/admin/nominations(status='PENDING')}" class="action-btn action-btn-orange">
+                🏛️ Review Nominations
+            </a>
+            <a th:href="@{/admin/results/{id}(id=${election.id})}" class="action-btn action-btn-green">
+                📊 View Results
+            </a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

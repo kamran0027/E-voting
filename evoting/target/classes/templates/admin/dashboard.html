@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Admin Dashboard</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">ECI Admin Dashboard</h1>
+            <p class="page-subtitle">Election Commission of India — Control Panel</p>
+        </div>
+        <div class="badge badge-admin">🛡️ ECI Administrator</div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+        <div class="stat-card stat-card-blue">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+                <div class="stat-value" th:text="${pendingRegistrations}">0</div>
+                <div class="stat-label">Pending Registrations</div>
+            </div>
+            <a th:href="@{/admin/registrations(status='PENDING')}" class="stat-link">Review →</a>
+        </div>
+        <div class="stat-card stat-card-green">
+            <div class="stat-icon">✅</div>
+            <div class="stat-info">
+                <div class="stat-value" th:text="${approvedVoters}">0</div>
+                <div class="stat-label">Registered Voters</div>
+            </div>
+            <a th:href="@{/admin/registrations}" class="stat-link">View All →</a>
+        </div>
+        <div class="stat-card stat-card-orange">
+            <div class="stat-icon">🏛️</div>
+            <div class="stat-info">
+                <div class="stat-value" th:text="${pendingNominations}">0</div>
+                <div class="stat-label">Pending Nominations</div>
+            </div>
+            <a th:href="@{/admin/nominations(status='PENDING')}" class="stat-link">Review →</a>
+        </div>
+        <div class="stat-card stat-card-purple">
+            <div class="stat-icon">🗳️</div>
+            <div class="stat-info">
+                <div class="stat-value" th:text="${totalElections}">0</div>
+                <div class="stat-label">Total Elections</div>
+            </div>
+            <a th:href="@{/admin/elections}" class="stat-link">Manage →</a>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="section-card">
+        <h2 class="section-title">Quick Actions</h2>
+        <div class="quick-actions">
+            <a th:href="@{/admin/elections/new}" class="action-btn action-btn-primary">
+                <span class="action-icon">➕</span>
+                <span>Create New Election</span>
+            </a>
+            <a th:href="@{/admin/registrations(status='PENDING')}" class="action-btn action-btn-blue">
+                <span class="action-icon">📋</span>
+                <span>Review Voter Applications</span>
+            </a>
+            <a th:href="@{/admin/nominations(status='PENDING')}" class="action-btn action-btn-orange">
+                <span class="action-icon">🏛️</span>
+                <span>Review Nominations</span>
+            </a>
+            <a th:href="@{/admin/results}" class="action-btn action-btn-green">
+                <span class="action-icon">📊</span>
+                <span>View Election Results</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Recent Elections -->
+    <div class="section-card">
+        <h2 class="section-title">Recent Elections</h2>
+        <div th:if="${#lists.isEmpty(recentElections)}" class="empty-state">
+            No elections created yet. <a th:href="@{/admin/elections/new}">Create one now →</a>
+        </div>
+        <table th:unless="${#lists.isEmpty(recentElections)}" class="data-table">
+            <thead>
+                <tr>
+                    <th>Election Name</th>
+                    <th>Type</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="election : ${recentElections}">
+                    <td th:text="${election.electionName}"></td>
+                    <td th:text="${election.electionType}"></td>
+                    <td th:text="${#temporals.format(election.startDateTime, 'dd MMM yyyy HH:mm')}"></td>
+                    <td th:text="${#temporals.format(election.endDateTime, 'dd MMM yyyy HH:mm')}"></td>
+                    <td>
+                        <span class="status-badge" th:classappend="'status-' + ${election.status.name().toLowerCase()}"
+                              th:text="${election.status}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/elections/{id}(id=${election.id})}" class="btn-table">View</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

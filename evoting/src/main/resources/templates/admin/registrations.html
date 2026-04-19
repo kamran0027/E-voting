@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head><title>Voter Registrations</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Voter Registrations</h1>
+            <p class="page-subtitle">Review and approve/reject voter registration applications</p>
+        </div>
+        <div class="filter-tabs">
+            <a th:href="@{/admin/registrations}" th:classappend="${selectedStatus == 'ALL'} ? 'active' : ''" class="filter-tab">All</a>
+            <a th:href="@{/admin/registrations(status='PENDING')}" th:classappend="${selectedStatus == 'PENDING'} ? 'active' : ''" class="filter-tab">Pending</a>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div th:if="${#lists.isEmpty(registrations)}" class="empty-state">
+            No registration applications found.
+        </div>
+        <table th:unless="${#lists.isEmpty(registrations)}" class="data-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Applicant Name</th>
+                    <th>Email</th>
+                    <th>Aadhaar</th>
+                    <th>Constituency</th>
+                    <th>Submitted</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="reg, i : ${registrations}">
+                    <td th:text="${i.count}"></td>
+                    <td th:text="${reg.fullName}"></td>
+                    <td th:text="${reg.email}"></td>
+                    <td th:text="${#strings.abbreviate(reg.aadhaarNumber, 8) + '****'}"></td>
+                    <td th:text="${reg.constituency != null ? reg.constituency.name : 'N/A'}"></td>
+                    <td th:text="${#temporals.format(reg.submittedAt, 'dd MMM yyyy')}"></td>
+                    <td>
+                        <span class="status-badge"
+                              th:classappend="${reg.status.name() == 'PENDING'} ? 'status-pending' :
+                                             (${reg.status.name() == 'APPROVED'} ? 'status-approved' : 'status-rejected')"
+                              th:text="${reg.status}"></span>
+                    </td>
+                    <td>
+                        <a th:href="@{/admin/registrations/{id}(id=${reg.id})}" class="btn-table">View</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

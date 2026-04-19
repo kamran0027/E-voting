@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Voter Registration - ECI</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body class="auth-body">
+<div class="auth-container wide">
+    <div class="auth-card wide">
+        <div class="auth-header">
+            <div class="auth-logo">📋</div>
+            <h1 class="auth-title">Voter Registration</h1>
+            <p class="auth-subtitle">Election Commission of India</p>
+        </div>
+
+        <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="alert alert-error" th:text="${errorMsg}"></div>
+
+        <form th:action="@{/register}" method="post" th:object="${registration}" class="auth-form">
+
+            <div class="form-section-title">Personal Information</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" th:field="*{fullName}" class="form-control" placeholder="As per Aadhaar" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date of Birth *</label>
+                    <input type="date" th:field="*{dateOfBirth}" class="form-control" required/>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Gender *</label>
+                    <select th:field="*{gender}" class="form-control" required>
+                        <option value="">-- Select --</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Aadhaar Number *</label>
+                    <input type="text" th:field="*{aadhaarNumber}" class="form-control"
+                           placeholder="12-digit Aadhaar number" pattern="\d{12}" maxlength="12" required/>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    <input type="email" th:field="*{email}" class="form-control" placeholder="your@email.com" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number *</label>
+                    <input type="tel" th:field="*{phone}" class="form-control" placeholder="10-digit mobile number" required/>
+                </div>
+            </div>
+
+            <div class="form-section-title">Address Details</div>
+            <div class="form-group">
+                <label class="form-label">Address Line 1 *</label>
+                <input type="text" th:field="*{addressLine1}" class="form-control" placeholder="House/Flat No, Street" required/>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Address Line 2</label>
+                <input type="text" th:field="*{addressLine2}" class="form-control" placeholder="Locality, Landmark"/>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">City *</label>
+                    <input type="text" th:field="*{city}" class="form-control" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">State *</label>
+                    <input type="text" th:field="*{state}" class="form-control" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pincode *</label>
+                    <input type="text" th:field="*{pincode}" class="form-control" pattern="\d{6}" maxlength="6" required/>
+                </div>
+            </div>
+
+            <div class="form-section-title">Constituency Selection</div>
+            <div class="form-group">
+                <label class="form-label">Select Your Constituency *</label>
+                <select name="constituencyId" class="form-control" required>
+                    <option value="">-- Select Constituency --</option>
+                    <option th:each="c : ${constituencies}" th:value="${c.id}"
+                            th:text="${c.name + ' (' + c.state + ')'}"></option>
+                </select>
+                <small class="form-hint">⚠️ You can register in only ONE constituency. This cannot be changed later.</small>
+            </div>
+
+            <div class="form-notice">
+                <strong>Declaration:</strong> I hereby declare that the information provided above is true and correct.
+                I am an Indian citizen above 18 years of age and eligible to vote.
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Submit Registration Application</button>
+            <a th:href="@{/login}" class="btn btn-outline btn-full" style="margin-top:8px">← Back to Login</a>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

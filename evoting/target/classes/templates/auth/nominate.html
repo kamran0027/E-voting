@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>File Nomination - ECI</title>
+    <link rel="stylesheet" th:href="@{/css/main.css}"/>
+</head>
+<body class="auth-body">
+<div class="auth-container wide">
+    <div class="auth-card wide">
+        <div class="auth-header">
+            <div class="auth-logo">🏛️</div>
+            <h1 class="auth-title">Contestant Nomination Form</h1>
+            <p class="auth-subtitle">Election Commission of India</p>
+        </div>
+
+        <div th:if="${successMsg}" class="alert alert-success" th:text="${successMsg}"></div>
+        <div th:if="${errorMsg}" class="alert alert-error" th:text="${errorMsg}"></div>
+
+        <div th:if="${#lists.isEmpty(elections)}" class="alert alert-info">
+            No elections are currently open for nominations. Please check back later.
+        </div>
+
+        <form th:unless="${#lists.isEmpty(elections)}" th:action="@{/nominate}" method="post"
+              th:object="${nomination}" class="auth-form">
+
+            <div class="form-section-title">Select Election & Constituency</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Election *</label>
+                    <select name="electionId" class="form-control" required onchange="filterConstituencies(this)">
+                        <option value="">-- Select Election --</option>
+                        <option th:each="e : ${elections}" th:value="${e.id}" th:text="${e.electionName}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Constituency *</label>
+                    <select name="constituencyId" class="form-control" required>
+                        <option value="">-- Select Constituency --</option>
+                        <option th:each="c : ${constituencies}" th:value="${c.id}"
+                                th:text="${c.name + ' (' + c.state + ')'}"
+                                th:attr="data-election=${c.election.id}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-section-title">Personal Information</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" th:field="*{fullName}" class="form-control" placeholder="As per Aadhaar" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Aadhaar Number *</label>
+                    <input type="text" th:field="*{aadhaarNumber}" class="form-control"
+                           placeholder="12-digit Aadhaar" pattern="\d{12}" maxlength="12" required/>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Email Address *</label>
+                    <input type="email" th:field="*{email}" class="form-control" required/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number *</label>
+                    <input type="tel" th:field="*{phone}" class="form-control" required/>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Address *</label>
+                <textarea th:field="*{address}" class="form-control" rows="2" required></textarea>
+            </div>
+
+            <div class="form-section-title">Party Information</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Party Affiliation *</label>
+                    <select th:field="*{partyAffiliation}" class="form-control" required
+                            onchange="togglePartyName(this.value)">
+                        <option value="">-- Select --</option>
+                        <option value="INDEPENDENT">Independent</option>
+                        <option value="PARTY">Political Party</option>
+                    </select>
+                </div>
+                <div class="form-group" id="partyNameGroup">
+                    <label class="form-label">Party Name *</label>
+                    <input type="text" th:field="*{partyName}" class="form-control" placeholder="Full party name"/>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Manifesto / Key Promises</label>
+                <textarea th:field="*{manifesto}" class="form-control" rows="4"
+                          placeholder="Briefly describe your agenda and promises to voters..."></textarea>
+            </div>
+
+            <div class="form-notice">
+                <strong>Declaration:</strong> I hereby declare that I am eligible to contest in the above constituency
+                and the information provided is true and correct.
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full">Submit Nomination</button>
+            <a th:href="@{/login}" class="btn btn-outline btn-full" style="margin-top:8px">← Back to Login</a>
+        </form>
+    </div>
+</div>
+<script th:src="@{/js/main.js}"></script>
+<script>
+function togglePartyName(val) {
+    const g = document.getElementById('partyNameGroup');
+    if (val === 'INDEPENDENT') {
+        g.querySelector('input').value = 'Independent';
+        g.style.opacity = '0.5';
+        g.querySelector('input').readOnly = true;
+    } else {
+        g.querySelector('input').value = '';
+        g.style.opacity = '1';
+        g.querySelector('input').readOnly = false;
+    }
+}
+function filterConstituencies(sel) {
+    const elId = sel.value;
+    const cSel = document.querySelector('select[name="constituencyId"]');
+    Array.from(cSel.options).forEach(opt => {
+        if (!opt.value) return;
+        opt.hidden = opt.dataset.election !== elId;
+    });
+    cSel.value = '';
+}
+</script>
+</body>
+</html>
